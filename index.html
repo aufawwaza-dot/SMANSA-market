@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMANSA Market | Membangun Prestasi, Menebar Inspirasi</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind Config with Dark Mode -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#1e3a8a', // School Blue
+                        secondary: '#fbbf24', // Gold/Achievement
+                        dark: '#0f172a',
+                        light: '#f8fafc'
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'slide-up': 'slideUp 0.4s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+        /* Utilities */
+        .active-nav { color: #1e3a8a; font-weight: 700; }
+        .dark .active-nav { color: #fbbf24; }
+        
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col transition-colors duration-300 dark:bg-slate-900 dark:text-slate-200">
+
+    <!-- NAVIGATION -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 dark:bg-slate-900/90 dark:border-slate-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- Logo -->
+                <button onclick="app.navigate('home')" class="flex items-center group focus:outline-none" aria-label="Ke Beranda">
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center mr-2 transition-transform group-hover:rotate-12">
+                        <i data-lucide="graduation-cap" class="text-white w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-xl text-primary leading-tight dark:text-white">SMANSA<span class="text-secondary">Market</span></h1>
+                    </div>
+                </button>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8">
+                    <button onclick="app.navigate('home')" id="nav-home" class="nav-link text-slate-600 hover:text-primary font-medium transition dark:text-slate-400 dark:hover:text-secondary">Beranda</button>
+                    <button onclick="app.navigate('products')" id="nav-products" class="nav-link text-slate-600 hover:text-primary font-medium transition dark:text-slate-400 dark:hover:text-secondary">Karya Siswa</button>
+                    <button onclick="app.navigate('profile')" id="nav-profile" class="nav-link text-slate-600 hover:text-primary font-medium transition dark:text-slate-400 dark:hover:text-secondary">Profil Saya</button>
+                </div>
+
+                <!-- Right Icons -->
+                <div class="flex items-center space-x-2 sm:space-x-4">
+                    <!-- Dark Mode Toggle -->
+                    <button onclick="app.toggleDarkMode()" class="p-2 text-slate-600 hover:text-primary dark:text-slate-400 dark:hover:text-yellow-400 transition rounded-full hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Toggle Dark Mode">
+                        <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                    </button>
+
+                    <!-- Cart -->
+                    <button onclick="app.navigate('cart')" class="relative p-2 text-slate-600 hover:text-primary dark:text-slate-400 dark:hover:text-secondary transition group rounded-full hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Lihat Keranjang">
+                        <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                        <span id="cart-badge" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold leading-none text-white transform translate-x-1/4 -translate-y-1/4 bg-red-500 rounded-full opacity-0 transition-opacity">0</span>
+                    </button>
+
+                    <!-- Mobile Menu Button -->
+                    <button class="md:hidden p-2 text-slate-600 dark:text-slate-300" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" aria-label="Menu">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 dark:bg-slate-900 dark:border-slate-800 absolute w-full shadow-lg">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button onclick="app.navigate('home')" class="block w-full text-left px-3 py-3 text-slate-600 hover:bg-slate-50 hover:text-primary font-medium rounded-md dark:text-slate-300 dark:hover:bg-slate-800">Beranda</button>
+                <button onclick="app.navigate('products')" class="block w-full text-left px-3 py-3 text-slate-600 hover:bg-slate-50 hover:text-primary font-medium rounded-md dark:text-slate-300 dark:hover:bg-slate-800">Karya Siswa</button>
+                <button onclick="app.navigate('profile')" class="block w-full text-left px-3 py-3 text-slate-600 hover:bg-slate-50 hover:text-primary font-medium rounded-md dark:text-slate-300 dark:hover:bg-slate-800">Profil</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <main id="app-content" class="flex-grow animate-fade-in pb-12">
+        <!-- Content injected by JS -->
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-primary text-white py-10 mt-auto dark:bg-slate-950 border-t border-blue-900 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4 flex items-center">
+                        <i data-lucide="graduation-cap" class="mr-2 w-6 h-6"></i> SMANSA Market
+                    </h3>
+                    <p class="text-blue-200 text-sm leading-relaxed dark:text-slate-400">
+                        Platform kewirausahaan siswa SMAN 1 Klaten. Mendukung kreativitas PKWU dan Projek P5.
+                        <br><br>
+                        <em>"Membangun Prestasi, Menebar Inspirasi."</em>
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4 text-secondary">Akses Cepat</h4>
+                    <ul class="space-y-2 text-blue-200 text-sm dark:text-slate-400">
+                        <li><button onclick="app.navigate('products')" class="hover:text-white transition">Semua Produk</button></li>
+                        <li><button onclick="app.filterCategory('PKWU')" class="hover:text-white transition">Kategori PKWU</button></li>
+                        <li><button onclick="app.filterCategory('P5')" class="hover:text-white transition">Projek P5</button></li>
+                        <li><button onclick="app.navigate('profile')" class="hover:text-white transition">Akun Saya</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4 text-secondary">Hubungi Kami</h4>
+                    <p class="text-blue-200 text-sm mb-2 dark:text-slate-400">Jl. Merbabu No. 13, Klaten</p>
+                    <p class="text-blue-200 text-sm dark:text-slate-400">osis@sman1klaten.sch.id</p>
+                    <div class="flex space-x-4 mt-4">
+                        <a href="#" class="text-blue-200 hover:text-white"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                        <a href="#" class="text-blue-200 hover:text-white"><i data-lucide="facebook" class="w-5 h-5"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-blue-800 mt-8 pt-8 text-center text-blue-300 text-xs dark:border-slate-800 dark:text-slate-500">
+                &copy; 2026 SMAN 1 Klaten Entrepreneurship. Developed by Qilla.
+            </div>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- GLOBAL MODAL (Backdrop) -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-black/60 z-[60] hidden backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300 opacity-0" aria-hidden="true">
+        <!-- Modal Content Container -->
+        <div id="modal-content" class="bg-white dark:bg-slate-800 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative transform transition-all scale-95 duration-300">
+            <!-- Content injected via JS -->
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DEFAULT DATA (Fallback) ---
+        const defaultProducts = [
+            {
+                id: 1,
+                name: "Tote Bag Batik Jumputan",
+                price: 45000,
+                category: "P5",
+                creator: "Kelas X-A",
+                rating: 4.8,
+                reviews: [
+                    {user: "Andi (XII MIPA 1)", text: "Warnanya cantik banget, jahitannya rapi.", stars: 5},
+                    {user: "Siti (X-C)", text: "Lumayan buat bawa buku paket.", stars: 4}
+                ],
+                image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&q=80&w=800",
+                description: "Tas belanja ramah lingkungan dengan motif jumputan asli buatan tangan.",
+                story: "Hasil P5 tema 'Kearifan Lokal'. Menggunakan pewarna alami kulit bawang.",
+                badges: ["Best Seller", "Eco-Friendly"]
+            },
+            {
+                id: 2,
+                name: "Keripik Singkong Balado",
+                price: 15000,
+                category: "Kuliner",
+                creator: "XII IPS 2",
+                rating: 4.5,
+                reviews: [],
+                image: "https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&q=80&w=800",
+                description: "Camilan renyah tanpa pengawet. Pedasnya pas, gurihnya bikin nagih.",
+                story: "Singkong diambil langsung dari petani lokal Klaten.",
+                badges: ["Pedas"]
+            },
+            {
+                id: 3,
+                name: "Lampu Hias Pipa PVC",
+                price: 85000,
+                category: "Kerajinan",
+                creator: "XI MIPA 4",
+                rating: 5.0,
+                reviews: [],
+                image: "https://images.unsplash.com/photo-1540932296757-3b2e2aa1e63d?auto=format&fit=crop&q=80&w=800",
+                description: "Lampu tidur estetik dari daur ulang pipa PVC. Motif kaligrafi.",
+                story: "Upaya mengurangi limbah konstruksi menjadi barang bernilai seni.",
+                badges: ["Unik"]
+            },
+            {
+                id: 4,
+                name: "Aromaterapi Lilin Soya",
+                price: 35000,
+                category: "PKWU",
+                creator: "X-E",
+                rating: 4.7,
+                reviews: [],
+                image: "https://images.unsplash.com/photo-1602825389660-60579e5e34b9?auto=format&fit=crop&q=80&w=800",
+                description: "Lilin aromaterapi dari soy wax. Wangi Lavender & Vanilla.",
+                story: "Projek Kimia terintegrasi PKWU. Pembakaran bersih tanpa asap hitam.",
+                badges: ["New"]
+            },
+            {
+                id: 5,
+                name: "Kopi Susu Gula Aren",
+                price: 12000,
+                category: "Kuliner",
+                creator: "Kantin OSIS",
+                rating: 4.9,
+                reviews: [],
+                image: "https://images.unsplash.com/photo-1582235967008-0193144a2472?auto=format&fit=crop&q=80&w=800",
+                description: "Kopi kekinian dengan biji kopi Robusta pilihan.",
+                story: "Unit usaha OSIS untuk dana sosial.",
+                badges: []
+            },
+            {
+                id: 6,
+                name: "Lukisan Canvas Mini",
+                price: 25000,
+                category: "Karya Seni",
+                creator: "Ekskul Seni",
+                rating: 4.6,
+                reviews: [],
+                image: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=800",
+                description: "Lukisan akrilik 15x15cm. Tema landscape & abstrak.",
+                story: "Setiap lukisan original, hanya ada satu.",
+                badges: ["Limited"]
+            }
+        ];
+
+        const defaultUser = {
+            name: "Qilla",
+            class: "XI MIPA 1",
+            joined: "Agustus 2024",
+            bio: "Suka mendukung karya teman-teman! Future Entrepreneur.",
+            avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Qilla",
+            balance: 150000
+        };
+
+        // --- APP CONTROLLER ---
+        const app = {
+            data: {
+                products: [],
+                cart: [],
+                user: {},
+                orders: [],
+                wishlist: []
+            },
+            state: {
+                currentPage: 'home',
+                darkMode: false
+            },
+
+            // --- INITIALIZATION ---
+            init: () => {
+                // Load or Set Defaults
+                app.data.products = JSON.parse(localStorage.getItem('smansa_products')) || defaultProducts;
+                app.data.cart = JSON.parse(localStorage.getItem('smansa_cart')) || [];
+                app.data.user = JSON.parse(localStorage.getItem('smansa_user')) || defaultUser;
+                app.data.orders = JSON.parse(localStorage.getItem('smansa_orders')) || [];
+                app.data.wishlist = JSON.parse(localStorage.getItem('smansa_wishlist')) || [];
+                
+                // Dark Mode Check
+                if (localStorage.getItem('smansa_theme') === 'dark' || (!('smansa_theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                    app.state.darkMode = true;
+                }
+
+                // Initial Save to Ensure Data Exists
+                app.saveData();
+
+                // Start
+                app.navigate('home');
+            },
+
+            saveData: () => {
+                localStorage.setItem('smansa_products', JSON.stringify(app.data.products));
+                localStorage.setItem('smansa_cart', JSON.stringify(app.data.cart));
+                localStorage.setItem('smansa_user', JSON.stringify(app.data.user));
+                localStorage.setItem('smansa_orders', JSON.stringify(app.data.orders));
+                localStorage.setItem('smansa_wishlist', JSON.stringify(app.data.wishlist));
+            },
+
+            toggleDarkMode: () => {
+                document.documentElement.classList.toggle('dark');
+                app.state.darkMode = !app.state.darkMode;
+                localStorage.setItem('smansa_theme', app.state.darkMode ? 'dark' : 'light');
+                // Re-render current icons if needed
+                lucide.createIcons();
+            },
+
+            // --- NAVIGATION ---
+            navigate: (page) => {
+                app.state.currentPage = page;
+                const content = document.getElementById('app-content');
+                window.scrollTo(0, 0);
+                
+                // Update Active Nav State
+                document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active-nav'));
+                const activeLink = document.getElementById(`nav-${page}`);
+                if(activeLink) activeLink.classList.add('active-nav');
+
+                // Close mobile menu
+                document.getElementById('mobile-menu').classList.add('hidden');
+
+                // Render Page
+                switch(page) {
+                    case 'home': content.innerHTML = app.views.home(); break;
+                    case 'products': 
+                        content.innerHTML = app.views.products(); 
+                        setTimeout(app.initProductFilters, 50); 
+                        break;
+                    case 'cart': content.innerHTML = app.views.cart(); break;
+                    case 'profile': content.innerHTML = app.views.profile(); break;
+                    default: content.innerHTML = app.views.home();
+                }
+                lucide.createIcons();
+                app.updateCartBadge();
+            },
+
+            filterCategory: (cat) => {
+                app.navigate('products');
+                setTimeout(() => {
+                    const select = document.getElementById('category-select');
+                    if(select) {
+                        select.value = cat;
+                        select.dispatchEvent(new Event('change'));
+                    }
+                }, 100);
+            },
+
+            // --- VIEWS ---
+            views: {
+                home: () => `
+                    <!-- Hero -->
+                    <section class="relative bg-primary overflow-hidden dark:bg-blue-950">
+                        <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/school.png')]"></div>
+                        <div class="absolute -right-20 -top-20 w-96 h-96 bg-secondary/20 rounded-full blur-3xl"></div>
+                        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32 flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 text-white z-10 animate-slide-up">
+                                <span class="inline-block py-1 px-3 rounded-full bg-blue-800/50 border border-blue-400/30 text-xs font-bold tracking-wide uppercase mb-4 text-blue-100">Marketplace Resmi SMAN 1 Klaten</span>
+                                <h1 class="text-4xl md:text-6xl font-bold leading-tight mb-6 text-white">Membangun <span class="text-secondary">Prestasi</span>,<br>Menebar <span class="text-secondary">Inspirasi</span>.</h1>
+                                <p class="text-lg text-blue-100 mb-8 max-w-lg">
+                                    Platform jual beli karya siswa. Dukung temanmu, temukan produk unik, dan bangun ekosistem wirausaha sekolah.
+                                </p>
+                                <div class="flex gap-4">
+                                    <button onclick="app.navigate('products')" class="px-8 py-3 bg-secondary text-primary font-bold rounded-xl hover:bg-yellow-300 hover:scale-105 transition shadow-lg shadow-yellow-500/20">
+                                        Mulai Belanja
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="md:w-1/2 mt-12 md:mt-0 relative z-10 animate-fade-in">
+                                <div class="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white/10 transform rotate-2 hover:rotate-0 transition duration-500">
+                                    <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=800" alt="Students" class="w-full h-[350px] object-cover">
+                                    <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent p-6">
+                                        <p class="text-white font-medium italic">"Kreativitas tanpa batas siswa SMANSA"</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Featured -->
+                    <section class="py-16 bg-slate-50 dark:bg-slate-900">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div class="flex justify-between items-end mb-8">
+                                <div>
+                                    <h2 class="text-3xl font-bold text-slate-900 dark:text-white">Pilihan Editor</h2>
+                                    <p class="text-slate-500 dark:text-slate-400 mt-1">Produk terbaik minggu ini</p>
+                                </div>
+                                <button onclick="app.navigate('products')" class="text-primary font-semibold hover:text-secondary transition flex items-center dark:text-blue-400">
+                                    Lihat Semua <i data-lucide="arrow-right" class="ml-1 w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                ${app.data.products.slice(0, 4).map(p => app.components.productCard(p)).join('')}
+                            </div>
+                        </div>
+                    </section>
+                `,
+
+                products: () => `
+                    <section class="py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+                            <div>
+                                <h2 class="text-3xl font-bold text-slate-900 dark:text-white">Karya Siswa</h2>
+                                <p class="text-slate-500 dark:text-slate-400">Temukan inovasi teman-temanmu.</p>
+                            </div>
+                            
+                            <!-- Search & Filter Toolkit -->
+                            <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                                <div class="relative">
+                                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"></i>
+                                    <input type="text" id="search-input" placeholder="Cari produk..." class="pl-9 pr-4 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:ring-2 focus:ring-primary focus:outline-none w-full dark:bg-slate-800 dark:border-slate-700 dark:text-white">
+                                </div>
+                                <select id="category-select" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:ring-2 focus:ring-primary focus:outline-none dark:bg-slate-800 dark:border-slate-700 dark:text-white cursor-pointer">
+                                    <option value="all">Semua Kategori</option>
+                                    <option value="PKWU">PKWU</option>
+                                    <option value="P5">Projek P5</option>
+                                    <option value="Kuliner">Kuliner</option>
+                                    <option value="Kerajinan">Kerajinan</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Grid -->
+                        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-slide-up">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </section>
+                `,
+
+                cart: () => {
+                    if (app.data.cart.length === 0) return `
+                        <div class="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
+                            <div class="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mb-6 dark:bg-slate-800">
+                                <i data-lucide="shopping-bag" class="w-10 h-10 text-slate-400"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold text-slate-800 dark:text-white mb-2">Keranjang Kosong</h2>
+                            <p class="text-slate-500 dark:text-slate-400 mb-6">Belum ada karya yang kamu pilih.</p>
+                            <button onclick="app.navigate('products')" class="px-6 py-2 bg-primary text-white font-medium rounded-lg hover:bg-blue-800 transition">Mulai Belanja</button>
+                        </div>
+                    `;
+
+                    const subtotal = app.data.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+                    
+                    return `
+                        <div class="max-w-7xl mx-auto px-4 py-10">
+                            <h1 class="text-2xl font-bold mb-8 dark:text-white flex items-center"><i data-lucide="shopping-cart" class="mr-2"></i> Keranjang Belanja</h1>
+                            <div class="flex flex-col lg:flex-row gap-8">
+                                <!-- List -->
+                                <div class="flex-1 space-y-4">
+                                    ${app.data.cart.map((item, idx) => `
+                                        <div class="flex gap-4 bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm">
+                                            <img src="${item.image}" class="w-20 h-20 object-cover rounded-lg bg-slate-200">
+                                            <div class="flex-1">
+                                                <h3 class="font-bold text-slate-800 dark:text-white">${item.name}</h3>
+                                                <p class="text-sm text-slate-500 dark:text-slate-400">${item.creator}</p>
+                                                <div class="mt-2 flex items-center gap-4">
+                                                    <span class="font-bold text-primary dark:text-blue-400">Rp ${item.price.toLocaleString('id-ID')}</span>
+                                                    <div class="flex items-center bg-slate-100 dark:bg-slate-700 rounded-lg">
+                                                        <button onclick="app.updateQty(${idx}, -1)" class="p-1 px-2 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-l-lg" aria-label="Kurangi">-</button>
+                                                        <span class="px-2 text-sm font-medium dark:text-white">${item.qty}</span>
+                                                        <button onclick="app.updateQty(${idx}, 1)" class="p-1 px-2 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-r-lg" aria-label="Tambah">+</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <button onclick="app.removeFromCart(${idx})" class="text-red-500 hover:text-red-600 self-start p-1" aria-label="Hapus">
+                                                <i data-lucide="trash-2" class="w-5 h-5"></i>
+                                            </button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                
+                                <!-- Summary -->
+                                <div class="lg:w-80">
+                                    <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm sticky top-24">
+                                        <h3 class="font-bold mb-4 dark:text-white">Ringkasan</h3>
+                                        <div class="flex justify-between mb-2 text-sm text-slate-600 dark:text-slate-400">
+                                            <span>Subtotal</span>
+                                            <span>Rp ${subtotal.toLocaleString('id-ID')}</span>
+                                        </div>
+                                        <div class="flex justify-between mb-6 text-sm text-slate-600 dark:text-slate-400">
+                                            <span>Pajak (0%)</span>
+                                            <span>Rp 0</span>
+                                        </div>
+                                        <div class="border-t border-slate-200 dark:border-slate-600 pt-4 mb-6 flex justify-between font-bold text-lg dark:text-white">
+                                            <span>Total</span>
+                                            <span class="text-primary dark:text-blue-400">Rp ${subtotal.toLocaleString('id-ID')}</span>
+                                        </div>
+                                        <button onclick="app.checkout()" class="w-full py-3 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition shadow-lg shadow-green-900/20">
+                                            Checkout Sekarang
+                                        </button>
+                                        <p class="text-xs text-center mt-3 text-slate-400">Pembayaran Tunai / COD di Sekolah</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                },
+
+                profile: () => {
+                    const { user, orders, wishlist } = app.data;
+                    return `
+                        <div class="max-w-4xl mx-auto px-4 py-10">
+                            <!-- Header -->
+                            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col md:flex-row items-center gap-6 mb-8 relative">
+                                <button onclick="app.openEditProfile()" class="absolute top-4 right-4 text-slate-400 hover:text-primary dark:hover:text-white p-2" title="Edit Profil">
+                                    <i data-lucide="edit-3" class="w-5 h-5"></i>
+                                </button>
+                                
+                                <img src="${user.avatar}" class="w-24 h-24 rounded-full border-4 border-slate-50 dark:border-slate-700 bg-slate-100 object-cover">
+                                
+                                <div class="text-center md:text-left flex-1">
+                                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">${user.name}</h1>
+                                    <p class="text-slate-500 dark:text-slate-400">${user.class} • Member sejak ${user.joined}</p>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-2 italic">"${user.bio}"</p>
+                                </div>
+                                <div class="bg-blue-50 dark:bg-blue-900/30 px-6 py-4 rounded-xl text-center border border-blue-100 dark:border-blue-800">
+                                    <p class="text-xs text-slate-500 dark:text-blue-200 uppercase font-bold">Saldo Sekolah</p>
+                                    <p class="text-xl font-bold text-primary dark:text-blue-300">Rp ${user.balance.toLocaleString('id-ID')}</p>
+                                </div>
+                            </div>
+
+                            <!-- Tabs -->
+                            <div class="space-y-8">
+                                <!-- Order History -->
+                                <div>
+                                    <h3 class="text-lg font-bold mb-4 dark:text-white flex items-center"><i data-lucide="package" class="mr-2 w-5 h-5"></i> Riwayat Pesanan</h3>
+                                    ${orders.length === 0 
+                                        ? `<div class="text-center py-8 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 text-slate-500">Belum ada pesanan.</div>`
+                                        : `<div class="space-y-3">
+                                            ${orders.map(order => `
+                                                <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                                                    <div>
+                                                        <p class="text-xs text-slate-500 dark:text-slate-400">Order #${order.id.slice(0,6)} • ${order.date}</p>
+                                                        <p class="font-bold text-slate-800 dark:text-white">${order.items.length} Barang</p>
+                                                    </div>
+                                                    <div class="text-right">
+                                                        <p class="font-bold text-primary dark:text-blue-400">Rp ${order.total.toLocaleString('id-ID')}</p>
+                                                        <span class="inline-block px-2 py-0.5 rounded text-xs font-bold bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300">Sukses</span>
+                                                    </div>
+                                                </div>
+                                            `).join('')}
+                                           </div>`
+                                    }
+                                </div>
+
+                                <!-- Wishlist -->
+                                <div>
+                                    <h3 class="text-lg font-bold mb-4 dark:text-white flex items-center"><i data-lucide="heart" class="mr-2 w-5 h-5 text-red-500 fill-current"></i> Wishlist</h3>
+                                    ${wishlist.length === 0
+                                        ? `<p class="text-slate-500 text-sm">Belum ada produk favorit.</p>`
+                                        : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            ${app.data.products.filter(p => wishlist.includes(p.id)).map(p => `
+                                                <div class="flex items-center gap-3 bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-100 dark:border-slate-700" onclick="app.showProductDetail(${p.id})">
+                                                    <img src="${p.image}" class="w-12 h-12 rounded bg-slate-200 object-cover cursor-pointer">
+                                                    <div class="flex-1 overflow-hidden">
+                                                        <h4 class="font-bold text-sm truncate dark:text-white cursor-pointer hover:text-primary">${p.name}</h4>
+                                                        <p class="text-xs text-primary dark:text-blue-400 font-bold">Rp ${p.price.toLocaleString('id-ID')}</p>
+                                                    </div>
+                                                    <button onclick="event.stopPropagation(); app.toggleWishlist(${p.id}); app.navigate('profile')" class="text-red-500 p-2 hover:bg-red-50 rounded-full dark:hover:bg-red-900/20">
+                                                        <i data-lucide="x" class="w-4 h-4"></i>
+                                                    </button>
+                                                </div>
+                                            `).join('')}
+                                           </div>`
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            },
+
+            // --- COMPONENTS ---
+            components: {
+                productCard: (p) => {
+                    const isLiked = app.data.wishlist.includes(p.id);
+                    return `
+                        <div class="group bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col h-full hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative">
+                            <!-- Image -->
+                            <div class="relative h-48 overflow-hidden bg-slate-200 dark:bg-slate-700 cursor-pointer" onclick="app.showProductDetail(${p.id})">
+                                <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700">
+                                <div class="absolute top-3 left-3 flex flex-col gap-1">
+                                    <span class="bg-white/90 backdrop-blur dark:bg-slate-900/90 text-primary dark:text-blue-300 text-[10px] uppercase font-bold px-2 py-1 rounded shadow-sm tracking-wider">
+                                        ${p.category}
+                                    </span>
+                                    ${p.badges ? p.badges.map(b => `<span class="bg-secondary text-primary text-[10px] font-bold px-2 py-1 rounded shadow-sm">${b}</span>`).join('') : ''}
+                                </div>
+                                <button onclick="event.stopPropagation(); app.toggleWishlist(${p.id})" class="absolute top-3 right-3 p-2 rounded-full bg-white/80 dark:bg-slate-900/80 backdrop-blur hover:scale-110 transition ${isLiked ? 'text-red-500' : 'text-slate-400 hover:text-red-500'}">
+                                    <i data-lucide="heart" class="w-4 h-4 ${isLiked ? 'fill-current' : ''}"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Content -->
+                            <div class="p-4 flex flex-col flex-grow">
+                                <div class="flex justify-between items-start mb-1">
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate w-2/3">${p.creator}</p>
+                                    <div class="flex items-center text-yellow-500 text-xs font-bold">
+                                        <i data-lucide="star" class="w-3 h-3 fill-current mr-1"></i> ${p.rating}
+                                    </div>
+                                </div>
+                                <h3 class="font-bold text-slate-800 dark:text-white text-lg mb-1 leading-snug cursor-pointer hover:text-primary dark:hover:text-blue-400 line-clamp-2" onclick="app.showProductDetail(${p.id})">${p.name}</h3>
+                                <div class="mt-auto pt-4 flex items-center justify-between border-t border-slate-100 dark:border-slate-700">
+                                    <span class="font-bold text-primary dark:text-blue-400 text-lg">Rp ${p.price.toLocaleString('id-ID')}</span>
+                                    <button onclick="app.addToCart(${p.id})" class="p-2 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-primary hover:text-white dark:hover:bg-primary dark:hover:text-white transition active:scale-95" aria-label="Add to cart">
+                                        <i data-lucide="plus" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                },
+                
+                stars: (n) => {
+                    return Array(5).fill(0).map((_, i) => 
+                        `<i data-lucide="star" class="w-4 h-4 ${i < n ? 'text-yellow-400 fill-current' : 'text-slate-300 dark:text-slate-600'}"></i>`
+                    ).join('');
+                }
+            },
+
+            // --- FUNCTIONALITY ---
+
+            initProductFilters: () => {
+                const search = document.getElementById('search-input');
+                const catSelect = document.getElementById('category-select');
+                
+                const render = (list) => {
+                    const grid = document.getElementById('product-grid');
+                    if(grid) {
+                        grid.innerHTML = list.length ? list.map(p => app.components.productCard(p)).join('') : 
+                        `<div class="col-span-full text-center py-12 text-slate-400">
+                            <i data-lucide="search-x" class="w-12 h-12 mx-auto mb-4 opacity-50"></i>
+                            <p>Tidak ada produk yang cocok.</p>
+                        </div>`;
+                        lucide.createIcons();
+                    }
+                }
+
+                const filter = () => {
+                    const term = search.value.toLowerCase();
+                    const cat = catSelect.value;
+                    const filtered = app.data.products.filter(p => 
+                        (p.name.toLowerCase().includes(term) || p.creator.toLowerCase().includes(term)) &&
+                        (cat === 'all' || p.category === cat)
+                    );
+                    render(filtered);
+                };
+
+                if(search && catSelect) {
+                    search.addEventListener('input', filter);
+                    catSelect.addEventListener('change', filter);
+                    filter(); // init
+                }
+            },
+
+            toggleWishlist: (id) => {
+                const idx = app.data.wishlist.indexOf(id);
+                if (idx === -1) {
+                    app.data.wishlist.push(id);
+                    app.showToast('Ditambahkan ke Wishlist', 'heart');
+                } else {
+                    app.data.wishlist.splice(idx, 1);
+                    app.showToast('Dihapus dari Wishlist', 'info');
+                }
+                app.saveData();
+                
+                // Re-render if on product page or profile
+                if(app.state.currentPage === 'products') app.initProductFilters(); // lazy re-render
+                if(app.state.currentPage === 'profile') app.navigate('profile');
+            },
+
+            addToCart: (id) => {
+                const product = app.data.products.find(p => p.id === id);
+                const existing = app.data.cart.find(item => item.id === id);
+                if (existing) existing.qty++;
+                else app.data.cart.push({ ...product, qty: 1 });
+                
+                app.saveData();
+                app.updateCartBadge();
+                app.showToast(`<b>${product.name}</b> masuk keranjang!`, 'check');
+                
+                // If in modal, update text
+                const btn = document.getElementById('btn-add-cart-detail');
+                if(btn) {
+                    const original = btn.innerHTML;
+                    btn.innerHTML = `<i data-lucide="check" class="w-5 h-5 mr-2"></i> Masuk Keranjang`;
+                    btn.classList.add('bg-green-600', 'hover:bg-green-700');
+                    setTimeout(() => {
+                        btn.innerHTML = original;
+                        btn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                        lucide.createIcons();
+                    }, 1000);
+                }
+            },
+
+            removeFromCart: (idx) => {
+                app.data.cart.splice(idx, 1);
+                app.saveData();
+                app.navigate('cart');
+                app.updateCartBadge();
+            },
+
+            updateQty: (idx, change) => {
+                const item = app.data.cart[idx];
+                if (item.qty + change > 0) {
+                    item.qty += change;
+                    app.saveData();
+                    app.navigate('cart');
+                    app.updateCartBadge();
+                }
+            },
+
+            updateCartBadge: () => {
+                const badge = document.getElementById('cart-badge');
+                const count = app.data.cart.reduce((a, b) => a + b.qty, 0);
+                badge.innerText = count;
+                badge.style.opacity = count > 0 ? '1' : '0';
+            },
+
+            checkout: () => {
+                // Logic: Create Order Record
+                const newOrder = {
+                    id: crypto.randomUUID(),
+                    date: new Date().toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'}),
+                    items: [...app.data.cart],
+                    total: app.data.cart.reduce((sum, item) => sum + (item.price * item.qty), 0)
+                };
+                
+                app.data.orders.unshift(newOrder); // Add to history
+                app.data.cart = []; // Clear cart
+                app.saveData();
+                app.updateCartBadge();
+                
+                // Show Success Modal
+                app.openModal(`
+                    <div class="text-center py-8">
+                        <div class="w-20 h-20 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-6 text-green-600 dark:text-green-300">
+                            <i data-lucide="check-circle" class="w-10 h-10"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">Pesanan Berhasil!</h2>
+                        <p class="text-slate-600 dark:text-slate-400 mb-6">Terima kasih, ${app.data.user.name.split(' ')[0]}! Pesananmu tercatat.<br>Silakan ambil di markas OSIS atau booth kelas.</p>
+                        <div class="flex justify-center gap-4">
+                            <button onclick="app.closeModal(); app.navigate('profile')" class="px-6 py-2 bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-white rounded-lg font-medium hover:bg-slate-300 transition">Lihat Riwayat</button>
+                            <button onclick="app.closeModal(); app.navigate('products')" class="px-6 py-2 bg-primary text-white rounded-lg font-medium hover:bg-blue-800 transition">Belanja Lagi</button>
+                        </div>
+                    </div>
+                `);
+            },
+
+            // --- MODALS & DETAILS ---
+
+            showProductDetail: (id) => {
+                const p = app.data.products.find(x => x.id === id);
+                if(!p) return;
+
+                // Template for Reviews
+                const reviewsHTML = p.reviews.length ? 
+                    p.reviews.map(r => `
+                        <div class="border-b border-slate-100 dark:border-slate-700 pb-3 mb-3 last:border-0">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-bold text-sm text-slate-800 dark:text-white">${r.user}</span>
+                                <div class="flex text-yellow-400 scale-75 origin-right">${app.components.stars(r.stars)}</div>
+                            </div>
+                            <p class="text-slate-600 dark:text-slate-400 text-sm">"${r.text}"</p>
+                        </div>
+                    `).join('') : 
+                    `<p class="text-slate-400 text-sm italic">Belum ada ulasan.</p>`;
+
+                app.openModal(`
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 relative">
+                        <!-- Close Btn -->
+                        <button onclick="app.closeModal()" class="absolute -top-2 -right-2 md:top-0 md:right-0 p-2 bg-white dark:bg-slate-800 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 z-10 transition">
+                            <i data-lucide="x" class="w-5 h-5 text-slate-500"></i>
+                        </button>
+
+                        <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-700 h-64 md:h-auto">
+                            <img src="${p.image}" class="w-full h-full object-cover">
+                        </div>
+
+                        <div class="flex flex-col h-full">
+                            <div class="mb-4">
+                                <span class="text-primary dark:text-blue-300 font-bold text-xs bg-blue-50 dark:bg-blue-900/30 px-2 py-1 rounded-md uppercase tracking-wider">${p.category}</span>
+                                <h2 class="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mt-2 leading-tight">${p.name}</h2>
+                                <p class="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">Karya: ${p.creator}</p>
+                                <div class="flex items-center gap-2 mt-2">
+                                    <div class="flex text-yellow-400 scale-90 origin-left">${app.components.stars(Math.round(p.rating))}</div>
+                                    <span class="text-xs text-slate-400">(${p.rating})</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex-grow overflow-y-auto max-h-[300px] pr-2">
+                                <p class="text-slate-700 dark:text-slate-300 leading-relaxed mb-6 text-sm">${p.description}</p>
+                                
+                                <div class="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-100 dark:border-yellow-900/50 mb-6">
+                                    <h4 class="font-bold text-yellow-800 dark:text-yellow-200 text-xs mb-1 uppercase flex items-center gap-2"><i data-lucide="book-open" class="w-3 h-3"></i> Cerita Karya</h4>
+                                    <p class="text-sm text-yellow-900 dark:text-yellow-100 italic">"${p.story}"</p>
+                                </div>
+
+                                <!-- Reviews Section -->
+                                <div class="mt-6">
+                                    <h4 class="font-bold text-slate-900 dark:text-white mb-3 text-sm">Ulasan Teman</h4>
+                                    <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl max-h-40 overflow-y-auto">
+                                        ${reviewsHTML}
+                                    </div>
+                                    
+                                    <!-- Add Review Form -->
+                                    <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700">
+                                        <h5 class="text-xs font-bold uppercase text-slate-500 mb-2">Tulis Ulasan</h5>
+                                        <form onsubmit="app.submitReview(event, ${p.id})" class="flex flex-col gap-2">
+                                            <div class="flex gap-2">
+                                                <select name="stars" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded p-1 text-sm dark:text-white">
+                                                    <option value="5">⭐⭐⭐⭐⭐</option>
+                                                    <option value="4">⭐⭐⭐⭐</option>
+                                                    <option value="3">⭐⭐⭐</option>
+                                                </select>
+                                                <input type="text" name="text" placeholder="Gimana produknya?" required class="flex-grow bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded p-2 text-sm focus:outline-none focus:border-primary dark:text-white">
+                                            </div>
+                                            <button type="submit" class="self-end text-xs font-bold text-primary dark:text-blue-400 hover:underline">Kirim</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Harga</p>
+                                    <p class="text-2xl font-bold text-primary dark:text-blue-400">Rp ${p.price.toLocaleString('id-ID')}</p>
+                                </div>
+                                <button id="btn-add-cart-detail" onclick="app.addToCart(${p.id})" class="px-6 py-3 bg-primary text-white font-bold rounded-xl hover:bg-blue-800 transition shadow-lg shadow-blue-900/20 flex items-center">
+                                    <i data-lucide="shopping-cart" class="w-5 h-5 mr-2"></i> Tambah
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `);
+            },
+
+            submitReview: (e, id) => {
+                e.preventDefault();
+                const form = e.target;
+                const text = form.text.value;
+                const stars = parseInt(form.stars.value);
+                
+                const productIndex = app.data.products.findIndex(p => p.id === id);
+                if(productIndex !== -1) {
+                    const newReview = {
+                        user: app.data.user.name,
+                        text: text,
+                        stars: stars
+                    };
+                    app.data.products[productIndex].reviews.unshift(newReview);
+                    
+                    // Simple logic to re-calc average rating
+                    const totalStars = app.data.products[productIndex].reviews.reduce((a,b) => a + b.stars, 0);
+                    app.data.products[productIndex].rating = (totalStars / app.data.products[productIndex].reviews.length).toFixed(1);
+
+                    app.saveData();
+                    app.showToast('Ulasan terkirim!', 'message-square');
+                    app.showProductDetail(id); // Reload modal to show new review
+                }
+            },
+
+            openEditProfile: () => {
+                const u = app.data.user;
+                app.openModal(`
+                    <div class="max-w-md mx-auto">
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-6 text-center">Edit Profil</h2>
+                        <form onsubmit="app.saveProfile(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap</label>
+                                <input type="text" name="name" value="${u.name}" required class="w-full px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white focus:ring-2 focus:ring-primary outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Kelas</label>
+                                <input type="text" name="class" value="${u.class}" required class="w-full px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white focus:ring-2 focus:ring-primary outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Bio Singkat</label>
+                                <textarea name="bio" rows="2" class="w-full px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white focus:ring-2 focus:ring-primary outline-none">${u.bio}</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">URL Foto Profil</label>
+                                <div class="flex gap-2">
+                                    <img id="avatar-preview" src="${u.avatar}" class="w-10 h-10 rounded-full bg-slate-200 object-cover">
+                                    <input type="url" name="avatar" value="${u.avatar}" oninput="document.getElementById('avatar-preview').src = this.value" class="flex-1 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white focus:ring-2 focus:ring-primary outline-none text-sm">
+                                </div>
+                                <p class="text-xs text-slate-400 mt-1">Gunakan link gambar langsung (jpg/png).</p>
+                            </div>
+                            <div class="flex justify-end gap-3 pt-4">
+                                <button type="button" onclick="app.closeModal()" class="px-4 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">Batal</button>
+                                <button type="submit" class="px-6 py-2 bg-primary text-white rounded-lg font-bold hover:bg-blue-800 transition">Simpan Perubahan</button>
+                            </div>
+                        </form>
+                    </div>
+                `);
+            },
+
+            saveProfile: (e) => {
+                e.preventDefault();
+                const form = e.target;
+                app.data.user.name = form.name.value;
+                app.data.user.class = form.class.value;
+                app.data.user.bio = form.bio.value;
+                app.data.user.avatar = form.avatar.value;
+                
+                app.saveData();
+                app.closeModal();
+                app.navigate('profile'); // Refresh view
+                app.showToast('Profil berhasil disimpan!', 'user-check');
+            },
+
+            // --- UI HELPERS ---
+            
+            openModal: (contentHTML) => {
+                const backdrop = document.getElementById('modal-backdrop');
+                const content = document.getElementById('modal-content');
+                
+                content.innerHTML = contentHTML;
+                backdrop.classList.remove('hidden');
+                // Small delay for transition
+                setTimeout(() => {
+                    backdrop.classList.remove('opacity-0');
+                    content.classList.remove('scale-95');
+                }, 10);
+                lucide.createIcons();
+            },
+
+            closeModal: () => {
+                const backdrop = document.getElementById('modal-backdrop');
+                const content = document.getElementById('modal-content');
+                
+                backdrop.classList.add('opacity-0');
+                content.classList.add('scale-95');
+                setTimeout(() => {
+                    backdrop.classList.add('hidden');
+                }, 300);
+            },
+
+            showToast: (msg, iconName = 'check') => {
+                const container = document.getElementById('toast-container');
+                const el = document.createElement('div');
+                el.className = 'bg-slate-800 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-slate-700 dark:border-slate-200 transform translate-y-10 opacity-0 transition-all duration-300';
+                el.innerHTML = `<i data-lucide="${iconName}" class="w-5 h-5 ${iconName==='heart'?'text-red-500 fill-current':'text-green-400 dark:text-green-600'}"></i> <span class="text-sm font-medium">${msg}</span>`;
+                
+                container.appendChild(el);
+                lucide.createIcons();
+
+                requestAnimationFrame(() => {
+                    el.classList.remove('translate-y-10', 'opacity-0');
+                });
+
+                setTimeout(() => {
+                    el.classList.add('opacity-0', 'translate-y-4');
+                    setTimeout(() => el.remove(), 300);
+                }, 3000);
+            }
+        };
+
+        // --- INIT LISTENER ---
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+            
+            // Close modal on outside click
+            document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+                if(e.target.id === 'modal-backdrop') app.closeModal();
+            });
+        });
+
+    </script>
+</body>
+</html>
